@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Party Money Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      background-image: url('shiv.jpg');
+     /* background-image: url('https://i.imgur.com/E4ZbRZ7.jpg');  Your Shiv image */
+      background-size: cover;
+      background-position: center;
+      margin: 0;
+      padding: 0;
+    }
+    .overlay {
+      background: rgba(0, 0, 0, 0.75);
+      min-height: 100vh;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .section {
+      max-width: 700px;
+      margin: 0 auto 40px auto;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 10px #000;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+    }
+    input {
+      width: 40%;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid white;
+      text-align: center;
+    }
+    .actions button {
+      background-color: #2196F3;
+      margin-right: 5px;
+    }
+    .actions button:last-child {
+      background-color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <h1>🔱 KAWAD YATRA</h1>
+
+    <div class="section">
+      <h2>💸 Add Contribution</h2>
+      <input type="text" id="nameInput" placeholder="Name">
+      <input type="number" id="amountInput" placeholder="Amount Given">
+      <button onclick="addPerson()">Add</button>
+
+      <table id="peopleTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h3 id="totalCollected">Total Collected: ₹0</h3>
+    </div>
+
+    <div class="section">
+      <h2>💰 Add Money Spent</h2>
+      <input type="text" id="spentOnInput" placeholder="Spent On">
+      <input type="number" id="spentAmountInput" placeholder="Amount Spent">
+      <button onclick="addSpent()">Add</button>
+
+      <table id="spentTable">
+        <thead>
+          <tr>
+            <th>Spent On</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h3 id="totalSpent">Total Spent: ₹0</h3>
+      <h2 id="remainingAmount">Remaining: ₹0</h2>
+    </div>
+  </div>
+
+  <script>
+    let people = [];
+    let spent = [];
+
+    function updatePeopleTable() {
+      const tbody = document.querySelector("#peopleTable tbody");
+      tbody.innerHTML = "";
+      people.forEach((item, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>₹${item.amount.toFixed(2)}</td>
+          <td class="actions">
+            <button onclick="editPerson(${index})">Edit</button>
+            <button onclick="deletePerson(${index})">Delete</button>
+          </td>`;
+        tbody.appendChild(row);
+      });
+
+      const total = people.reduce((sum, p) => sum + p.amount, 0);
+      document.getElementById("totalCollected").innerText = `Total Collected: ₹${total.toFixed(2)}`;
+      updateRemaining();
+    }
+
+    function updateSpentTable() {
+      const tbody = document.querySelector("#spentTable tbody");
+      tbody.innerHTML = "";
+      spent.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${item.reason}</td><td>₹${item.amount.toFixed(2)}</td>`;
+        tbody.appendChild(row);
+      });
+
+      const total = spent.reduce((sum, s) => sum + s.amount, 0);
+      document.getElementById("totalSpent").innerText = `Total Spent: ₹${total.toFixed(2)}`;
+      updateRemaining();
+    }
+
+    function updateRemaining() {
+      const totalGiven = people.reduce((sum, p) => sum + p.amount, 0);
+      const totalSpent = spent.reduce((sum, s) => sum + s.amount, 0);
+      const remaining = totalGiven - totalSpent;
+      document.getElementById("remainingAmount").innerText = `Remaining: ₹${remaining.toFixed(2)}`;
+    }
+
+    function addPerson() {
+      const name = document.getElementById("nameInput").value.trim();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      if (name && !isNaN(amount)) {
+        people.push({ name, amount });
+        document.getElementById("nameInput").value = "";
+        document.getElementById("amountInput").value = "";
+        updatePeopleTable();
+      }
+    }
+
+    function addSpent() {
+      const reason = document.getElementById("spentOnInput").value.trim();
+      const amount = parseFloat(document.getElementById("spentAmountInput").value);
+      if (reason && !isNaN(amount)) {
+        spent.push({ reason, amount });
+        document.getElementById("spentOnInput").value = "";
+        document.getElementById("spentAmountInput").value = "";
+        updateSpentTable();
+      }
+    }
+
+    function deletePerson(index) {
+      if (confirm("Are you sure you want to delete this entry?")) {
+        people.splice(index, 1);
+        updatePeopleTable();
+      }
+    }
+
+    function editPerson(index) {
+       
+
+
+      const current = people[index];
+      const newName = prompt("Enter new name:", current.name);
+      const newAmount = parseFloat(prompt("Enter new amount:", current.amount));
+      if (newName && !isNaN(newAmount)) {
+        people[index] = { name: newName, amount: newAmount };
+        updatePeopleTable();
+      }
+    }
+  </script>
+</body>
+</html>
+      /*prompt(`Enter passcode for ${current.name}:`)*/
+
+   
